@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npm run build -w @git/web",
+  "buildCommand": "npm run db:generate -w @git/api && npm run db:migrate -w @git/api && npm run build -w @git/web",
   "outputDirectory": "apps/web/dist",
   "framework": "vite",
   "rewrites": [

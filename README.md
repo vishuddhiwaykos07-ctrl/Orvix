@@ -2,6 +2,21 @@
 
 Phases 1â€“2: React/TypeScript/Vite frontend, Express API, PostgreSQL/Prisma, secure authentication, profiles, multiple workspaces, team roles, project/task CRUD, Kanban/list views, subtasks, assignments, comments, and search/filtering. Real-time collaboration and invitations remain Phase 3.
 
+## About Orvix
+
+Orvix is a futuristic project workspace for teams that want to plan work, coordinate responsibilities, and track progress in one focused place. It combines project management, task workflows, team collaboration, notifications, analytics, and Focus Mode in a bold dark interface.
+
+### Highlights
+
+- Workspaces with owner, admin, member, and guest roles
+- Projects with Kanban and list views
+- Tasks with priorities, labels, due dates, assignees, subtasks, and dependencies
+- Comments, project discussions, activity history, and notifications
+- Workspace invitations and member management
+- Secure authentication with Argon2id password hashing, sessions, CSRF protection, and rate limits
+- Responsive dark futuristic UI with keyboard-friendly Focus Mode
+- PostgreSQL persistence through Prisma
+
 ## Requirements
 
 - Node.js 24 LTS and npm.

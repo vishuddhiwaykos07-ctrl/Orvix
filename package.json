@@ -6,6 +6,12 @@
     "packages/*"
   ],
   "type": "module",
+  "allowScripts": {
+    "@prisma/engines": true,
+    "argon2": true,
+    "esbuild": true,
+    "prisma": true
+  },
   "scripts": {
     "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @git/api\" \"npm run dev -w @git/web\"",
     "build": "npm run build --workspaces --if-present",

@@ -1,6 +1,6 @@
 ﻿# Orvix — Build. Collaborate. Deliver.
 
-Phases 1â€“2: React/TypeScript/Vite frontend, Express API, PostgreSQL/Prisma, secure authentication, profiles, multiple workspaces, team roles, project/task CRUD, Kanban/list views, subtasks, assignments, comments, and search/filtering. Real-time collaboration and invitations remain Phase 3.
+Phases 1: React/TypeScript/Vite frontend, Express API, PostgreSQL/Prisma, secure authentication, profiles, multiple workspaces, team roles, project/task CRUD, Kanban/list views, subtasks, assignments, comments, and search/filtering. Real-time collaboration and invitations remain Phase 3.
 
 ## About Orvix
 

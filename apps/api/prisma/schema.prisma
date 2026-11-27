@@ -1,0 +1,228 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+}
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+}
+model User {
+  id String @id @default(cuid())
+  email String @unique
+  name String
+  passwordHash String
+  bio String @default("")
+  skills String[] @default([])
+  avatarUrl String @default("")
+  theme String @default("system")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  sessions Session[]
+  memberships WorkspaceMember[]
+  activities ActivityLog[]
+  projects Project[]
+  assignments TaskAssignee[]
+  comments Comment[]
+  notifications Notification[]
+  messages DiscussionMessage[]
+  attachments Attachment[]
+}
+model Milestone {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  name String
+  description String @default("")
+  dueDate DateTime?
+  status String @default("OPEN")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([projectId,dueDate])
+}
+model TaskDependency {
+  taskId String
+  dependsOnId String
+  task Task @relation("TaskDependencies",fields:[taskId],references:[id],onDelete:Cascade)
+  dependsOn Task @relation("TaskDependents",fields:[dependsOnId],references:[id],onDelete:Cascade)
+  createdAt DateTime @default(now())
+  @@id([taskId,dependsOnId])
+  @@index([dependsOnId])
+}
+model Document {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  title String
+  content String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([projectId,updatedAt])
+}
+model Template {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+  name String
+  description String @default("")
+  tasks Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([workspaceId,updatedAt])
+}
+model Session {
+  id String @id @default(cuid())
+  tokenHash String @unique
+  csrfToken String
+  userId String
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  @@index([userId])
+  @@index([expiresAt])
+}
+model Workspace {
+  id String @id @default(cuid())
+  name String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  members WorkspaceMember[]
+  activities ActivityLog[]
+  projects Project[]
+  invitations WorkspaceInvitation[]
+  notifications Notification[]
+  templates Template[]
+}
+model Project {
+  id String @id @default(cuid())
+  workspaceId String
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+  ownerId String
+  owner User @relation(fields:[ownerId],references:[id],onDelete:Restrict)
+  name String
+  description String @default("")
+  color String @default("#6366f1")
+  status String @default("ACTIVE")
+  dueDate DateTime?
+  archived Boolean @default(false)
+  githubUrl String @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  tasks Task[]
+  messages DiscussionMessage[]
+  milestones Milestone[]
+  documents Document[]
+  @@index([workspaceId,createdAt])
+}
+model Task {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+  title String
+  description String @default("")
+  status String @default("TODO")
+  priority String @default("MEDIUM")
+  dueDate DateTime?
+  labels String[] @default([])
+  parentId String?
+  parent Task? @relation("Subtasks",fields:[parentId],references:[id],onDelete:Cascade)
+  subtasks Task[] @relation("Subtasks")
+  assignees TaskAssignee[]
+  comments Comment[]
+  attachments Attachment[]
+  dependencies TaskDependency[] @relation("TaskDependencies")
+  dependents TaskDependency[] @relation("TaskDependents")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([projectId,status])
+  @@index([parentId])
+}
+model WorkspaceInvitation {
+ id String @id @default(cuid())
+ workspaceId String
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+ email String
+ role Role @default(MEMBER)
+ status String @default("PENDING")
+ expiresAt DateTime
+ createdAt DateTime @default(now())
+ @@unique([workspaceId,email])
+ @@index([email,status])
+}
+model Notification {
+ id String @id @default(cuid())
+ userId String
+ user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+ workspaceId String
+ workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+ message String
+ link String
+ readAt DateTime?
+ createdAt DateTime @default(now())
+ @@index([userId,createdAt])
+}
+model DiscussionMessage {
+ id String @id @default(cuid())
+ projectId String
+ project Project @relation(fields:[projectId],references:[id],onDelete:Cascade)
+ authorId String
+ author User @relation(fields:[authorId],references:[id],onDelete:Cascade)
+ body String
+ createdAt DateTime @default(now())
+ @@index([projectId,createdAt])
+}
+model Attachment {
+ id String @id @default(cuid())
+ taskId String
+ task Task @relation(fields:[taskId],references:[id],onDelete:Cascade)
+ uploaderId String
+ uploader User @relation(fields:[uploaderId],references:[id],onDelete:Restrict)
+ name String
+ mimeType String
+ size Int
+ data Bytes
+ createdAt DateTime @default(now())
+ @@index([taskId,createdAt])
+}
+model TaskAssignee {
+  taskId String
+  userId String
+  task Task @relation(fields:[taskId],references:[id],onDelete:Cascade)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  @@id([taskId,userId])
+  @@index([userId])
+}
+model Comment {
+  id String @id @default(cuid())
+  taskId String
+  authorId String
+  task Task @relation(fields:[taskId],references:[id],onDelete:Cascade)
+  author User @relation(fields:[authorId],references:[id],onDelete:Cascade)
+  body String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([taskId,createdAt])
+}
+model WorkspaceMember {
+  userId String
+  workspaceId String
+  role Role @default(MEMBER)
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+  createdAt DateTime @default(now())
+  @@id([userId,workspaceId])
+  @@index([workspaceId])
+}
+model ActivityLog {
+  id String @id @default(cuid())
+  userId String
+  workspaceId String
+  action String
+  createdAt DateTime @default(now())
+  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  workspace Workspace @relation(fields:[workspaceId],references:[id],onDelete:Cascade)
+  @@index([workspaceId,createdAt])
+}

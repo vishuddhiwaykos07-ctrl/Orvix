@@ -1,0 +1,39 @@
+{
+  "name": "git-platform",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm run dev -w @git/api\" \"npm run dev -w @git/web\"",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "db:generate": "npm run db:generate -w @git/api",
+    "db:migrate": "npm run db:migrate -w @git/api",
+    "db:seed": "npm run db:seed -w @git/api",
+    "test:integration": "node scripts/test-integration.mjs",
+    "test:e2e": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.0",
+    "@types/node": "^24.0.0",
+    "@types/supertest": "^6.0.3",
+    "concurrently": "^9.2.0",
+    "eslint": "^9.39.0",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.1",
+    "supertest": "^7.1.4",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.48.0",
+    "vitest": "^5.1.1"
+  },
+  "overrides": {
+    "effect": "^3.22.5"
+  }
+}

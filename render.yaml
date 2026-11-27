@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: orvix-db
+          property: connectionString
+      - key: WEB_ORIGIN
+        value: https://orvix.onrender.com
+      - key: NODE_ENV
+        value: production
+
+  - type: web
+    name: orvix
+    runtime: docker
+    dockerfilePath: ./Dockerfile.web
+    dockerContext: .
+    healthCheckPath: /
+
+databases:
+  - name: orvix-db
+    databaseName: git_platform
+    user: git
